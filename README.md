@@ -2,6 +2,18 @@
 
 A WGSL minifier that does not change your shader.
 
+[![npm version](https://img.shields.io/npm/v/wgslim?logo=npm&label=npm&color=cb3837)](https://www.npmjs.com/package/wgslim)
+[![CI](https://img.shields.io/github/actions/workflow/status/krzysztofkaim/wgslim/ci.yml?branch=main&logo=github&label=CI)](https://github.com/krzysztofkaim/wgslim/actions/workflows/ci.yml)
+[![No dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)](https://github.com/krzysztofkaim/wgslim/blob/main/package.json)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/krzysztofkaim/wgslim/blob/main/LICENSE)
+
+[![WebGPU](https://img.shields.io/badge/WebGPU-24292f?logo=webgpu&logoColor=4c9be8)](https://www.w3.org/TR/WGSL/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-24292f?logo=typescript&logoColor=3178c6)](#options)
+[![Node.js ≥ 22](https://img.shields.io/badge/Node.js_%E2%89%A5_22-24292f?logo=nodedotjs&logoColor=5fa04e)](https://nodejs.org)
+[![Bun](https://img.shields.io/badge/Bun-24292f?logo=bun&logoColor=fbf0df)](https://bun.sh)
+[![Deno](https://img.shields.io/badge/Deno-24292f?logo=deno&logoColor=70ffaf)](https://deno.com)
+[![Vite](https://img.shields.io/badge/Vite-24292f?logo=vite&logoColor=9135ff)](#vite)
+
 ```wgsl
 // before
 fn luminance(color: vec3<f32>) -> f32 {
