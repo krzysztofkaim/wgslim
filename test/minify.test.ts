@@ -1,0 +1,259 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import { type MinifyOptions, minify, WgslSyntaxError } from '../src/index.ts';
+
+/** A shader whose fragment entry point has this body, minified to what the body became. */
+const body = (code: string, options?: MinifyOptions): string => {
+  const out = minify(`@fragment fn main() { ${code} }`, options);
+  assert.ok(out.startsWith('@fragment fn main(){') && out.endsWith('}'));
+  return out.slice('@fragment fn main(){'.length, -1);
+};
+
+describe('what stays', () => {
+  test('entry points, overrides, bindings and struct members keep their names', () => {
+    const out = minify(`
+      struct Frame { time: f32, resolution: vec2<f32> };
+      @group(0) @binding(0) var<uniform> frame: Frame;
+      @id(7) override quality: f32 = 1.0;
+      @fragment fn shade() -> @location(0) vec4<f32> {
+        return vec4<f32>(frame.time * quality, frame.resolution, 1.0);
+      }`);
+    assert.equal(
+      out,
+      'struct a{time:f32,resolution:vec2f}@group(0)@binding(0)var<uniform>frame:a;' +
+        '@id(7)override quality:f32=1.;' +
+        '@fragment fn shade()->@location(0)vec4f{return vec4f(frame.time*quality,frame.resolution,1.);}',
+    );
+  });
+
+  test('unused overrides and bindings stay: JavaScript refers to them', () => {
+    const source =
+      'override size:u32=1;@group(0)@binding(0)var tex:texture_2d<f32>;@fragment fn main(){}';
+    assert.equal(minify(source), source);
+  });
+
+  test('keep protects module-scope names from renaming and removal', () => {
+    const source = 'fn unused(){}fn used(){}@compute@workgroup_size(1)fn main(){used();}';
+    assert.equal(minify(source, { keep: ['unused', 'used'] }), source);
+  });
+
+  test('directives and assertions stay, with what they need', () => {
+    const source =
+      'enable f16;diagnostic(off,derivative_uniformity);const N=4;const_assert N>2;@fragment fn main(){}';
+    assert.equal(minify(source, { mangle: false }), source);
+  });
+});
+
+describe('what goes', () => {
+  test('everything no entry point can reach, through any chain', () => {
+    const out = minify(
+      `const PI = 3.14; struct Unused { x: f32 } alias Also = Unused; var<private> state: f32;
+       fn deep() -> f32 { return PI; } fn dead() { state = deep(); dead2(); } fn dead2() { }
+       const SIZE = 8; @compute @workgroup_size(SIZE) fn main() {}`,
+      { mangle: false },
+    );
+    assert.equal(out, 'const SIZE=8;@compute@workgroup_size(SIZE)fn main(){}');
+  });
+
+  test('deadCode: false keeps it', () => {
+    const source = 'fn dead(){}@fragment fn main(){}';
+    assert.equal(minify(source, { deadCode: false, mangle: false }), source);
+  });
+
+  test('comments, also nested ones and ones ended by unusual line breaks', () => {
+    assert.equal(body('/* a /* b */ fn c() {} */ discard; // d discard;'), 'discard;discard;');
+  });
+
+  test('trailing commas and stray semicolons', () => {
+    assert.equal(
+      minify('struct S { a: f32, b: f32, }; ; @fragment fn main(s: S,) { _ = max(1, 2,); }'),
+      'struct a{a:f32,b:f32}@fragment fn main(b:a){_=max(1,2);}',
+    );
+  });
+});
+
+describe('scopes', () => {
+  test('an initializer still sees the outer name', () => {
+    assert.equal(
+      body('let value = 1; { let value = value + 1; _ = value; }'),
+      'let a=1;{let b=a+1;_=b;}',
+    );
+  });
+
+  test('blocks side by side share names, nested ones never do', () => {
+    assert.equal(
+      body('{ let one = 1; _ = one; } { let two = 2; { let three = two; _ = three; } }'),
+      '{let a=1;_=a;}{let a=2;{let b=a;_=b;}}',
+    );
+  });
+
+  test('for: the header is visible in the body and gone after it', () => {
+    assert.equal(
+      body(
+        'var i = 9; for (var i = 0; i < 4; i++) { for (var j = i; j < 4; j++) { _ = j; } _ = i; } _ = i;',
+      ),
+      'var c=9;for(var a=0;a<4;a++){for(var b=a;b<4;b++){_=b;}_=a;}_=c;',
+    );
+  });
+
+  test('loop and continuing share the scope of the loop body', () => {
+    assert.equal(
+      body('var n = 0; loop { let next = n + 1; continuing { n = next; break if next > 3; } }'),
+      'var a=0;loop{let b=a+1;continuing{a=b;break if b>3;}}',
+    );
+  });
+
+  test('a local that hides a function, a type or a builtin', () => {
+    const out = minify(
+      `fn scale(x: f32) -> f32 { return x; }
+       @fragment fn main() { let y = scale(1.0); { let scale = 2.0; let f32 = scale; let max = f32; _ = max; }
+       var z: f32 = max(y, 1.0); _ = z; }`,
+    );
+    assert.match(out, /\(max\(a,1\.\)|:f32=max\(/);
+    assert.doesNotMatch(out, /scale|let f32|let max/);
+  });
+
+  test('new names never hide what is used inside: builtins, kept names, members are no obstacle', () => {
+    const out = minify(
+      `@group(0) @binding(0) var<uniform> a: vec4f; struct b { c: f32 }
+       @fragment fn d(color: vec4f) -> @location(0) vec4f { var other: b; other.c = a.x; return color * other.c; }`,
+    );
+    assert.equal(
+      out,
+      '@group(0)@binding(0)var<uniform>a:vec4f;struct e{c:f32}' +
+        '@fragment fn d(c:vec4f)->@location(0)vec4f{var b:e;b.c=a.x;return c*b.c;}',
+    );
+  });
+
+  test('names shared with attribute arguments', () => {
+    const out = minify(
+      '@fragment fn main(@builtin(position) position: vec4f, @location(0) @interpolate(perspective, sample) sample: f32) { _ = position.x * sample; }',
+    );
+    assert.match(
+      out,
+      /@builtin\(position\)\w:vec4f,@location\(0\)@interpolate\(perspective,sample\)\w:f32/,
+    );
+  });
+
+  test('constants used in attributes and array sizes are followed', () => {
+    const out = minify(
+      'const LOC = 1; const N = 3; struct S { @location(LOC) v: f32 } var<private> list: array<f32, N>; @fragment fn main(s: S) { _ = list[0]; }',
+    );
+    const [, loc, n] = /const (\w)=1;const (\w)=3;/.exec(out) ?? [];
+    assert.ok(out.includes(`@location(${loc})`) && out.includes(`array<f32,${n}>`));
+  });
+
+  test('more locals than letters', () => {
+    const names = Array.from({ length: 4000 }, (_, i) => `local${i}`);
+    const out = body(names.map((name) => `let ${name}=1;`).join(''));
+    const short = [...out.matchAll(/let (\w+)=/g)].map((match) => match[1]);
+    assert.equal(new Set(short).size, names.length);
+    for (const word of ['as', 'do', 'fn', 'if', 'of']) assert.ok(!short.includes(word), word);
+  });
+
+  test('names an object already has are ordinary names here', () => {
+    assert.equal(
+      minify(
+        'fn constructor() {} fn toString() { constructor(); } @fragment fn main() { toString(); }',
+      ),
+      'fn a(){}fn b(){a();}@fragment fn main(){b();}',
+    );
+  });
+
+  test('identifiers may be written in any script', () => {
+    assert.equal(body('let żółć = 1; let Δέλτα = żółć; _ = Δέλτα;'), 'let a=1;let b=a;_=b;');
+  });
+});
+
+describe('parts of a larger shader', () => {
+  test('without an entry point only locals are renamed', () => {
+    assert.equal(
+      minify('const SCALE = 2.0; fn helper(value: f32) -> f32 { return value * SCALE; }'),
+      'const SCALE=2.;fn helper(a:f32)->f32{return a*SCALE;}',
+    );
+  });
+
+  test('so too when a name comes from elsewhere, and that name is never taken', () => {
+    assert.equal(
+      minify('fn helper() {} @fragment fn main() { let value = a(1); _ = value; }'),
+      'fn helper(){}@fragment fn main(){let b=a(1);_=b;}',
+    );
+  });
+});
+
+describe('tokens', () => {
+  test('spaces stay where two tokens would become another', () => {
+    assert.equal(
+      body('var x = 1; let p = &x; let y = 2 / *p - -x; _ = y & (*p);'),
+      'var a=1;let b=&a;let c=2/ *b- -a;_=c&(*b);',
+    );
+    assert.equal(body('let a = true & !false;'), 'let a=true&!false;');
+  });
+
+  test('nested templates', () => {
+    assert.equal(
+      body('var a: array<vec4<f32>, 2> = array<vec4<f32>, 2>(); var b: array<array<vec2<u32>>>;'),
+      'var a:array<vec4f,2> =array<vec4f,2>();var b:array<array<vec2u>>;',
+    );
+    assert.equal(body('let a = 8 >> 1u; let b = a >= 2;'), 'let a=8>>1u;let b=a>=2;');
+  });
+
+  test('type aliases only where they mean the same', () => {
+    assert.equal(body('var a: mat4x4<f32>; var b: mat2x2<f16>;'), 'var a:mat4x4f;var b:mat2x2h;');
+    assert.match(
+      minify('struct vec3f { x: f32 } @fragment fn main(a: vec3<f32>, b: vec3f) {}', {
+        mangle: false,
+      }),
+      /a:vec3<f32>/,
+    );
+  });
+
+  test('numbers keep their value and their type', () => {
+    const numbers = {
+      '1.0': '1.',
+      '0.50': '.5',
+      '0.0': '0.',
+      '.0': '0.',
+      '010.0': '10.',
+      '1.0f': '1f',
+      '0.0h': '0h',
+      '2.50f': '2.5f',
+      '1.0e3': '1.0e3',
+      '0x1.8p3f': '0x1.8p3f',
+      '0xFFu': '0xFFu',
+      '100': '100',
+    };
+    for (const [from, to] of Object.entries(numbers)) {
+      assert.equal(body(`let a = ${from};`), `let a=${to};`);
+    }
+  });
+});
+
+describe('what is not WGSL', () => {
+  const fails = (source: string, line: number, column: number, message: RegExp): void => {
+    assert.throws(
+      () => minify(source),
+      (error) =>
+        error instanceof WgslSyntaxError &&
+        error.line === line &&
+        error.column === column &&
+        message.test(error.message),
+    );
+  };
+  test('is refused, with the place', () => {
+    fails('fn a() {}\n  #import b', 2, 3, /unexpected character "#" \(run preprocessors/);
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: an unfilled template is the point
+    fails('const a = ${N};', 1, 11, /unexpected character "\$"/);
+    fails('fn a() {\n  if (b {\n}', 2, 6, /unclosed "\("/);
+    fails('/* open', 1, 1, /unterminated block comment/);
+    fails('fn a() {} fn a() {}', 1, 14, /declared twice/);
+    fails('let a = 1;', 1, 1, /expected a declaration/);
+    fails('const a = 1', 1, 12, /expected ";"/);
+    fails('fn a', 1, 5, /expected "\("/);
+    fails('struct', 1, 7, /expected/);
+  });
+  test('an empty module is a module', () => {
+    assert.equal(minify(''), '');
+    assert.equal(minify(' // nothing\n'), '');
+  });
+});

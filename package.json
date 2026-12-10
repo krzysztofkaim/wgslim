@@ -1,0 +1,67 @@
+{
+  "name": "wgslim",
+  "version": "0.1.0",
+  "description": "A WGSL minifier that does not change your shader. Scope-aware renaming, dead code removal, zero dependencies.",
+  "keywords": [
+    "wgsl",
+    "webgpu",
+    "shader",
+    "minifier",
+    "minify",
+    "mangle",
+    "tree-shaking",
+    "dead-code-elimination",
+    "wgsl-minifier",
+    "vite"
+  ],
+  "license": "MIT",
+  "author": "Krzysztof Kaim (https://github.com/krzysztofkaim)",
+  "homepage": "https://github.com/krzysztofkaim/wgslim#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krzysztofkaim/wgslim.git"
+  },
+  "bugs": "https://github.com/krzysztofkaim/wgslim/issues",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "wgslim": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "check": "biome check . && tsc",
+    "format": "biome check --write .",
+    "test": "node --test \"test/*.test.ts\"",
+    "corpus": "node test/corpus/fetch.ts",
+    "bench": "node bench/bench.ts",
+    "lint:package": "publint --strict && attw --pack . --profile esm-only",
+    "verify": "npm run check && npm run build && npm test && npm run lint:package",
+    "prepublishOnly": "npm run verify"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^26.6.11",
+    "naga-wasm": "^31.1.0",
+    "publint": "^0.3.25",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-glsl": "^1.6.4",
+    "webgpu": "^0.6.2",
+    "wgslender": "^1.6.0"
+  }
+}

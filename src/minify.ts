@@ -1,0 +1,178 @@
+import { needsSpace, type Token } from './lexer.ts';
+import { isPredeclared, shortNames } from './names.ts';
+import { type Declaration, type ModuleItem, resolve, type Scope } from './resolver.ts';
+
+export interface MinifyOptions {
+  /**
+   * Shorten names. `true` (default) renames everything that cannot be seen from outside the shader;
+   * `'locals'` only what lives inside functions; `false` nothing.
+   */
+  readonly mangle?: boolean | 'locals';
+  /** Remove module-scope declarations that no entry point can reach. Default `true`. */
+  readonly deadCode?: boolean;
+  /** Module-scope names to leave in place, neither renamed nor removed. */
+  readonly keep?: Iterable<string>;
+}
+
+/**
+ * Minifies a WGSL module.
+ *
+ * Entry points, `override` constants, resource bindings and struct members keep their names. A module
+ * without entry points, or one that uses names it does not declare, is taken as part of a larger
+ * shader: only its function-local names are shortened and nothing is removed.
+ *
+ * @throws {WgslSyntaxError} when the source is not WGSL, for example because it still has to be
+ * preprocessed.
+ */
+export function minify(source: string, options: MinifyOptions = {}): string {
+  const { mangle = true, deadCode = true } = options;
+  const keep = new Set(options.keep);
+  const { tokens, items, foreign, free } = resolve(source);
+  const complete = foreign.size === 0 && items.some((item) => item.entryPoint);
+
+  const kept = complete && deadCode ? reachable(items, keep) : items;
+  const names = new Map<Declaration, string>();
+  if (mangle) {
+    const global = (item: ModuleItem): boolean =>
+      complete && mangle === true && !item.root && !keep.has(item.declaration?.name ?? '');
+    rename(kept, global, free, names);
+  }
+
+  const renamed = new Map<number, string>();
+  for (const [declaration, name] of names) for (const i of declaration.tokens) renamed.set(i, name);
+  const declared = declaredNames(items);
+
+  const out: Token[] = [];
+  for (const { start, end } of kept) {
+    for (let i = start; i < end; i++) {
+      const token = tokens[i] as Token;
+      const name = renamed.get(i);
+      if (name) {
+        out.push({ ...token, text: name });
+        continue;
+      }
+      if (token.text === ',' && i + 1 < end && /^[)}]$/.test(tokens[i + 1]?.text ?? '')) continue;
+      const alias = shortType(tokens, i, declared);
+      if (alias) {
+        out.push({ ...token, text: alias });
+        i += 2;
+        // The list may close with the first half of `>>`; the other half closes the next one.
+        const close = tokens[i + 1] as Token;
+        if (close.text === '>>') out.push({ ...close, text: '>', start: close.start + 1 });
+        i++;
+        continue;
+      }
+      out.push(token.kind === 'number' ? { ...token, text: shortNumber(token.text) } : token);
+    }
+  }
+  return print(out);
+}
+
+function print(tokens: readonly Token[]): string {
+  let code = '';
+  let previous: Token | undefined;
+  for (const token of tokens) {
+    if (previous && needsSpace(previous, token)) code += ' ';
+    code += token.text;
+    previous = token;
+  }
+  return code;
+}
+
+function reachable(items: readonly ModuleItem[], keep: ReadonlySet<string>): ModuleItem[] {
+  const owner = new Map(items.map((item) => [item.declaration, item]));
+  const live = new Set<ModuleItem>();
+  const queue = items.filter((item) => item.root || keep.has(item.declaration?.name ?? ''));
+  for (let item = queue.pop(); item; item = queue.pop()) {
+    if (live.has(item)) continue;
+    live.add(item);
+    for (const used of item.uses) queue.push(owner.get(used) as ModuleItem);
+  }
+  return items.filter((item) => live.has(item));
+}
+
+/**
+ * Chooses the new names. A name is never reused where the old one was visible, and never equals a name
+ * that stays, whether the module declares it or WGSL does, so nothing can be shadowed by accident.
+ */
+function rename(
+  items: readonly ModuleItem[],
+  isRenamed: (item: ModuleItem) => boolean,
+  free: ReadonlySet<string>,
+  names: Map<Declaration, string>,
+): void {
+  const taken = new Set(free);
+  const globals: Declaration[] = [];
+  for (const item of items) {
+    if (!item.declaration) continue;
+    if (isRenamed(item)) globals.push(item.declaration);
+    else taken.add(item.declaration.name);
+  }
+  // Locals get slots: a nested scope counts on from its parent, scopes side by side share.
+  const slots: { uses: number; members: Declaration[] }[] = [];
+  const assign = (scope: Scope, first: number): void => {
+    let next = first;
+    for (const declaration of scope.declarations) {
+      const slot = slots[next] ?? { uses: 0, members: [] };
+      slots[next++] = slot;
+      slot.uses += declaration.tokens.length;
+      slot.members.push(declaration);
+    }
+    for (const child of scope.children) assign(child, next);
+  };
+  for (const { scope } of items) if (scope) assign(scope, 0);
+
+  const pool = shortNames();
+  const groups = [
+    ...slots,
+    ...globals.map((declaration) => ({ uses: declaration.tokens.length, members: [declaration] })),
+  ].sort((a, b) => b.uses - a.uses);
+  for (const { members } of groups) {
+    let name = pool.next().value;
+    while (taken.has(name)) name = pool.next().value;
+    for (const declaration of members) names.set(declaration, name);
+  }
+}
+
+const ELEMENT: Readonly<Record<string, string>> = { f32: 'f', f16: 'h', i32: 'i', u32: 'u' };
+
+/** `vec3<f32>` is predeclared as `vec3f`: the same type, unless the module gave a name a new meaning. */
+function shortType(
+  tokens: readonly Token[],
+  i: number,
+  declared: ReadonlySet<string>,
+): string | null {
+  const base = tokens[i]?.text ?? '';
+  if (!/^(?:vec[234]|mat[234]x[234])$/.test(base) || tokens[i + 1]?.text !== '<') return null;
+  const element = tokens[i + 2]?.text ?? '';
+  const suffix = Object.hasOwn(ELEMENT, element) ? ELEMENT[element] : undefined;
+  if (!suffix || !/^>>?$/.test(tokens[i + 3]?.text ?? '')) return null;
+  const alias = base + suffix;
+  if (!isPredeclared(alias)) return null; // there is no mat2x2i
+  return [base, element, alias].some((name) => declared.has(name)) ? null : alias;
+}
+
+/** Every name the module declares, at any depth. */
+function declaredNames(items: readonly ModuleItem[]): Set<string> {
+  const names = new Set<string>();
+  const visit = (scope: Scope): void => {
+    for (const { name } of scope.declarations) names.add(name);
+    scope.children.forEach(visit);
+  };
+  for (const { declaration, scope } of items) {
+    if (declaration) names.add(declaration.name);
+    if (scope) visit(scope);
+  }
+  return names;
+}
+
+/** A shorter spelling of the same decimal literal. Its value and its type do not change. */
+function shortNumber(text: string): string {
+  const parts = /^(\d*)\.(\d*)([fh]?)$/.exec(text);
+  if (!parts) return text;
+  const [, whole = '', fraction = '', suffix = ''] = parts;
+  const digits = whole.replace(/^0+/, '');
+  const decimals = fraction.replace(/0+$/, '');
+  if (decimals) return `${digits}.${decimals}${suffix}`;
+  return `${digits || '0'}${suffix || '.'}`;
+}

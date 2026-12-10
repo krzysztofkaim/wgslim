@@ -1,0 +1,626 @@
+[
+  {
+    "repository": "4eb0da/war3-model",
+    "commit": "52d7f421a5505a0434d764294057f2009ce3987b",
+    "paths": ["renderer/shaders/webgpu/hd.wgsl", "renderer/shaders/webgpu/sd.wgsl"]
+  },
+  {
+    "repository": "Aalzard/subcraft",
+    "commit": "17e35fb8d1bbf043559c87b79996dbf630245a36",
+    "paths": ["crates/render/src/grid.wgsl"]
+  },
+  {
+    "repository": "BrutPitt/imGuIZMO.quat",
+    "commit": "23c8e689ec6b7d9bbfe5231a8d33ae946e2e65be",
+    "paths": ["commons/shaders/cube_light.wgsl"]
+  },
+  {
+    "repository": "David-OConnor/molchanica",
+    "commit": "4736b4eeaa6debb60fba52d75fd5cfc12af322d1",
+    "paths": ["src/publication/figure.wgsl"]
+  },
+  {
+    "repository": "FableFlightTeam/FableFlight",
+    "commit": "ed11e43fd9de8d1ff401d2b7057b6f009fa42016",
+    "paths": [
+      "src/shaders/airfield.wgsl",
+      "src/shaders/ao.wgsl",
+      "src/shaders/csmix.wgsl",
+      "src/shaders/fluid_draw.wgsl",
+      "src/shaders/fluid_sim.wgsl",
+      "src/shaders/fsr3.wgsl",
+      "src/shaders/hiz.wgsl",
+      "src/shaders/lights.wgsl",
+      "src/shaders/lut.wgsl",
+      "src/shaders/ocean.wgsl",
+      "src/shaders/precip.wgsl",
+      "src/shaders/wires.wgsl"
+    ]
+  },
+  {
+    "repository": "KeKsBoTer/web-splat",
+    "commit": "7dbdc6d609e1ec4e28569c560a86769b4d08ccd3",
+    "paths": ["src/shaders/radix_sort.wgsl"]
+  },
+  {
+    "repository": "KeKsBoTer/wgpu_sort",
+    "commit": "4cb640e8cae28eba0149d470c5168cc2853466dd",
+    "paths": ["src/radix_sort.wgsl"]
+  },
+  {
+    "repository": "Keenuts/vulkan-compute",
+    "commit": "55d6be6df714851bafc9a5b5ea27beabb0f60687",
+    "paths": ["src/sum.wgsl"]
+  },
+  {
+    "repository": "Ledger-Donjon/turboplot",
+    "commit": "192e9d201656028d85bcb01e2b1438320888ef38",
+    "paths": ["src/shader.wgsl"]
+  },
+  {
+    "repository": "Lichtso/splatter",
+    "commit": "4aa3754ce78d4f71cf45e4e6a002799b8fb5408e",
+    "paths": ["src/shaders.wgsl"]
+  },
+  {
+    "repository": "LioQing/wgpu-3dgs-viewer",
+    "commit": "d919a42ffb85c0139e282d55ac0ef055f7f60bbf",
+    "paths": ["src/shader/radix_sort.wgsl"]
+  },
+  {
+    "repository": "LudaLunizz/Generative-design-plugin-for-SolidCraft",
+    "commit": "06eea436ae66b58f67ccf971b5a0a0420926cbfc",
+    "paths": ["src/gpu_mg.wgsl", "src/gpu_pcg.wgsl"]
+  },
+  {
+    "repository": "MarcVivas/gpu-physics-engine",
+    "commit": "d1131288b34f7748088c869311bb71764f53b124",
+    "paths": ["src/grid/grid.wgsl"]
+  },
+  {
+    "repository": "NativeScript/canvas",
+    "commit": "5a50e924bb41f67c7d4534f039ed438a5bc59f3c",
+    "paths": ["crates/playground/src/blur.wgsl"]
+  },
+  {
+    "repository": "NiseVoid/bevy_march",
+    "commit": "e0cd7f2424b626b1aef91e8a3cd2a88537aa50b5",
+    "paths": ["assets/simple.wgsl"]
+  },
+  {
+    "repository": "PiJellyPin/MaterialCraft",
+    "commit": "98284e5e4745fdff9b2335862fa5f8b8cd4caf1d",
+    "paths": ["src/kernels/stats.wgsl", "src/shaders/v_lowest.wgsl"]
+  },
+  {
+    "repository": "PooyaEimandar/webgpu",
+    "commit": "3ebacc3363c56eb09823df7ae959d6c1172639e9",
+    "paths": ["shaders/geometrydash.wgsl"]
+  },
+  {
+    "repository": "Rezmason/matrix",
+    "commit": "5ba90490453ceceb6812d6b1bc658a99a92411d0",
+    "paths": ["shaders/wgsl/endPass.wgsl", "shaders/wgsl/rainPass.wgsl"]
+  },
+  {
+    "repository": "SamG-Coder/cuda-webshader",
+    "commit": "d6b9de81a68c1ced62144d325fdc701dd368b6ea",
+    "paths": ["generated/saxpy.wgsl"]
+  },
+  {
+    "repository": "Seldom-SE/seldom_pixel",
+    "commit": "5b53fe0afc3086f3f56abf9cc6c0d3671f359328",
+    "paths": ["src/screen.wgsl"]
+  },
+  {
+    "repository": "Stink-O/orbital-laser",
+    "commit": "10d24ec49076a944d00a931275b68dad29fbd7e9",
+    "paths": ["native/engine-shim/mod_post.wgsl", "tools/wgslcheck/prelude.wgsl"]
+  },
+  {
+    "repository": "TrevorS/voxtral-mini-realtime-rs",
+    "commit": "305f9368aff411e1beab63bcb1b29e29fe3966c2",
+    "paths": ["src/gguf/shader.wgsl"]
+  },
+  {
+    "repository": "Vincent-Therrien/gpu-arena",
+    "commit": "c6312907c90e64548ca37c594937d464f247a67a",
+    "paths": ["webgpu/compute/src/shader.wgsl"]
+  },
+  {
+    "repository": "Visionary-Laboratory/visionary",
+    "commit": "76a2b93cec0e0dfaeb598fd320b6ceabf4b39d48",
+    "paths": ["src/shaders/radix_sort.wgsl"]
+  },
+  {
+    "repository": "Xuepoo/vectomancy",
+    "commit": "6615ffd656cdc2f21b4480a60473dc80d050e530",
+    "paths": ["src/math/fft.wgsl"]
+  },
+  {
+    "repository": "ZacharyVarley/zebsdsolve",
+    "commit": "e5f31581754dacc6e45aeb5d33766b3306813b01",
+    "paths": ["shaders/nlpar.wgsl"]
+  },
+  {
+    "repository": "Zushah/WasmGPU",
+    "commit": "458a4b0145c54512d989934aa25feab34a05b2c3",
+    "paths": [
+      "wgsl/compute/dot-c64.wgsl",
+      "wgsl/compute/dot-f32.wgsl",
+      "wgsl/compute/dot-u32.wgsl",
+      "wgsl/compute/matmul-c64.wgsl"
+    ]
+  },
+  {
+    "repository": "alphastrata/shadplay",
+    "commit": "06bd3b23caeebfdb1f0595e0304656973d26dc5f",
+    "paths": ["all_wgsl.wgsl"]
+  },
+  {
+    "repository": "altunenes/cuneus",
+    "commit": "15318593fb78c2b0997e19c80782c1355e16503e",
+    "paths": ["examples/shaders/fft.wgsl", "src/mesh/skin.wgsl", "src/radix_sort/shader.wgsl"]
+  },
+  {
+    "repository": "apollo-2006/colossus",
+    "commit": "ea541e7bbe5cbacab870336c01ac8c02509b3bc4",
+    "paths": ["web/ao.wgsl", "web/vsm.wgsl"]
+  },
+  {
+    "repository": "artalis-io/bitnet.c",
+    "commit": "0270f666fc89541a99379fa854a6e68e8bc0c03f",
+    "paths": [
+      "shaders/bf16_matvec.wgsl",
+      "shaders/buf_copy.wgsl",
+      "shaders/f16_matvec.wgsl",
+      "shaders/f32_matvec.wgsl",
+      "shaders/i2s_matvec.wgsl",
+      "shaders/iq4nl_matvec.wgsl",
+      "shaders/iq4xs_matvec.wgsl",
+      "shaders/q2k_matvec.wgsl",
+      "shaders/q3k_matvec.wgsl",
+      "shaders/q4_1_matvec.wgsl",
+      "shaders/q4_matvec.wgsl",
+      "shaders/q4k_matvec.wgsl",
+      "shaders/q6k_matvec.wgsl",
+      "shaders/q8_matvec.wgsl",
+      "shaders/q8_matvec_split.wgsl",
+      "shaders/q8k_matvec.wgsl",
+      "shaders/rmsnorm.wgsl",
+      "shaders/rope.wgsl",
+      "shaders/rope_qk.wgsl",
+      "shaders/silu_act.wgsl",
+      "shaders/softmax.wgsl",
+      "shaders/ssm_delta.wgsl",
+      "shaders/ssm_gate.wgsl",
+      "shaders/ssm_l2norm.wgsl",
+      "shaders/tq1_matvec.wgsl",
+      "shaders/tq2_matvec.wgsl"
+    ]
+  },
+  {
+    "repository": "bootradev/cupcake",
+    "commit": "c56c23c59b93832d78f33c384dc1a1428a2c166c",
+    "paths": ["demo/cube/cube_frag.wgsl", "demo/tri/tri_frag.wgsl", "src/ui_frag.wgsl"]
+  },
+  {
+    "repository": "compute-toys/wgpu-compute-toy",
+    "commit": "60d0bec4bd912a54d5049f2c28c1bd6a0916e5ec",
+    "paths": ["examples/assert.wgsl"]
+  },
+  {
+    "repository": "dwim-sh/dwim",
+    "commit": "5d002e32ebdb5074f35dfdb62545e3a7afd04a45",
+    "paths": ["gpu/vulkan/kernels/gate.wgsl"]
+  },
+  {
+    "repository": "electronicarts/pbmpm",
+    "commit": "61749b6c2d2631ed243f86882752ba43196f2de7",
+    "paths": ["shaders/g2p2g.wgsl"]
+  },
+  {
+    "repository": "emcfarlane/picovdb",
+    "commit": "66cc4478bcb5cc6e2ae8b2b3a423edab17c75e5f",
+    "paths": [
+      "wgsl/dilate.wgsl",
+      "wgsl/emit.wgsl",
+      "wgsl/extract.wgsl",
+      "wgsl/load.wgsl",
+      "wgsl/merge.wgsl",
+      "wgsl/prune.wgsl",
+      "wgsl/radix_sort.wgsl",
+      "wgsl/remap.wgsl",
+      "wgsl/scan.wgsl",
+      "wgsl/sign.wgsl",
+      "wgsl/stamp.wgsl"
+    ]
+  },
+  {
+    "repository": "epokengine/epok-engine",
+    "commit": "be7e430e868b5496cab5b70d2e1d9665741e4e46",
+    "paths": ["src/scene_gpu.wgsl"]
+  },
+  {
+    "repository": "erythrofr/ClothCraft",
+    "commit": "6e5bab1dbd1b5ae57d06f16965b1bd3b1b3bc897",
+    "paths": ["src/vbd.wgsl"]
+  },
+  {
+    "repository": "farmountain/HipCortex",
+    "commit": "649cba85379faaf6a6043b733c0914fdcdb52074",
+    "paths": ["shaders/avg.wgsl"]
+  },
+  {
+    "repository": "foxnne/aftersun",
+    "commit": "63e8d5e0cb3edc332090268dc47f7606bc08dcdb",
+    "paths": [
+      "src/shaders/blur.wgsl",
+      "src/shaders/default.wgsl",
+      "src/shaders/diffuse.wgsl",
+      "src/shaders/environment.wgsl",
+      "src/shaders/final.wgsl",
+      "src/shaders/glow.wgsl",
+      "src/shaders/height.wgsl",
+      "src/shaders/post_high_res.wgsl",
+      "src/shaders/post_low_res.wgsl"
+    ]
+  },
+  {
+    "repository": "george-steel/bowfishing-blitz",
+    "commit": "ba963d4698bfb5d3e72d9061fe5d3da97bb382d9",
+    "paths": ["src/shaders/arrows.wgsl", "src/shaders/mip.wgsl", "src/shaders/ui.wgsl"]
+  },
+  {
+    "repository": "getflyhigh/flyhigh-engine",
+    "commit": "553e2e7dd1b69a8d56c2e7fe118ce4e4657a1501",
+    "paths": ["shaders/binary.wgsl", "shaders/film.wgsl", "shaders/luma.wgsl", "shaders/unary.wgsl"]
+  },
+  {
+    "repository": "guillochon/shaderous",
+    "commit": "89f2e60a0f1bbc2864b788276e8ee3532b476ff2",
+    "paths": [
+      "src/amr/brush.wgsl",
+      "src/amr/commit.wgsl",
+      "src/amr/lumps.wgsl",
+      "src/gpu/reduce.wgsl",
+      "src/mhd/shear.wgsl",
+      "src/particles/heavy.wgsl",
+      "src/particles/reduce.wgsl",
+      "src/render/pick.wgsl"
+    ]
+  },
+  {
+    "repository": "harp-lab/GraphWaGu",
+    "commit": "bee7b7b834d96a81cff7a1c8910c4a78b9d9c48b",
+    "paths": ["src/wgsl/radix_sort.wgsl"]
+  },
+  {
+    "repository": "jbrownson/progred",
+    "commit": "5fba4dbcbfc38a24226ee07f7e8c17632472befc",
+    "paths": ["ui/puri-vello/src/mesh.wgsl"]
+  },
+  {
+    "repository": "jice-nospam/wgen",
+    "commit": "7a6c61c67c80d85d52b3604d1b5c742aedd99924",
+    "paths": [
+      "src/gpu/fbm.wgsl",
+      "src/gpu/fluvial_fill.wgsl",
+      "src/gpu/plateau.wgsl",
+      "src/gpu/ridged.wgsl",
+      "src/gpu/thermal.wgsl"
+    ]
+  },
+  {
+    "repository": "johannruiz/Daytona-USA-Web",
+    "commit": "f439ee44ebd65a735937f239fe33e6eb62a46dda",
+    "paths": ["tiles-present.wgsl"]
+  },
+  {
+    "repository": "jrprice/NBody-WebGPU",
+    "commit": "2678ab34f2d538611bf4228d9f524642e09dfe37",
+    "paths": ["src/shaders.wgsl"]
+  },
+  {
+    "repository": "jtsorlinis/BoidsWebGPU",
+    "commit": "9df3d70109c913e42acc316dc5cf6507898d7540",
+    "paths": ["src/shaders/scan.wgsl"]
+  },
+  {
+    "repository": "kvark/meganeura",
+    "commit": "20943bce9954627ecadd46a6f9aa062cf443010f",
+    "paths": [
+      "src/shaders/attention.wgsl",
+      "src/shaders/bce.wgsl",
+      "src/shaders/cross_entropy.wgsl",
+      "src/shaders/group_norm.wgsl",
+      "src/shaders/layer_norm.wgsl",
+      "src/shaders/matmul.wgsl",
+      "src/shaders/matmul_gemv.wgsl",
+      "src/shaders/mha_grad_q.wgsl",
+      "src/shaders/reduce.wgsl",
+      "src/shaders/rms_norm.wgsl",
+      "src/shaders/rms_norm_rsqrt.wgsl",
+      "src/shaders/rope.wgsl",
+      "src/shaders/sgd.wgsl",
+      "src/shaders/split.wgsl",
+      "src/shaders/sum_rows.wgsl",
+      "src/shaders/transpose.wgsl"
+    ]
+  },
+  {
+    "repository": "luciascarlet/gpui-glass-demo",
+    "commit": "78858810d3dcb0b0ad1f6cec97db206c5efc84fe",
+    "paths": ["src/scroll_deform.wgsl"]
+  },
+  {
+    "repository": "matsuoka-601/Splash",
+    "commit": "3df5d621e6f153d7269037cbd8606bd83796f3fd",
+    "paths": ["mls-mpm/g2p.wgsl", "mls-mpm/p2g_1.wgsl", "mls-mpm/p2g_2.wgsl"]
+  },
+  {
+    "repository": "matsuoka-601/WaterBall",
+    "commit": "94130dced92b083ece104ff8fbaf559949d86635",
+    "paths": ["mls-mpm/g2p.wgsl", "mls-mpm/p2g_1.wgsl", "mls-mpm/p2g_2.wgsl"]
+  },
+  {
+    "repository": "matsuoka-601/WebGPU-Ocean",
+    "commit": "3bd932778650b5e756ba2590969ed618313843ad",
+    "paths": [
+      "mls-mpm/g2p.wgsl",
+      "mls-mpm/p2g_1.wgsl",
+      "mls-mpm/p2g_2.wgsl",
+      "sph/density.wgsl",
+      "sph/force.wgsl",
+      "sph/integrate.wgsl"
+    ]
+  },
+  {
+    "repository": "mehrantsi/flyBrain",
+    "commit": "cdd3a127766ec184e19c4988fe12b6fd2cbc64fd",
+    "paths": ["web/neural.wgsl"]
+  },
+  {
+    "repository": "mkeeter/halfspace",
+    "commit": "776a62e8a1f0d40dac9aa64cb54b63d5b1fa731d",
+    "paths": ["shaders/downfloat.wgsl"]
+  },
+  {
+    "repository": "mkvenkit/webgpu",
+    "commit": "f313c7dae0af1eb606e17e587c574fd82f2650a2",
+    "paths": [
+      "ch1_intro/cube/cube.wgsl",
+      "ch2_transform/helix/helix.wgsl",
+      "ch3_lighting/torus/axis.wgsl",
+      "ch5_transparency/ODT/quad.wgsl",
+      "ch7_compute/blur/plane.wgsl"
+    ]
+  },
+  {
+    "repository": "mo1app/pipemagic",
+    "commit": "81428f0a6636fbb31f05a268467982620b3570a1",
+    "paths": ["gpu/jfa-seed.wgsl", "gpu/jfa-step.wgsl"]
+  },
+  {
+    "repository": "neelr/favicon-diffusion",
+    "commit": "183cc2a21811c81f508dcd42c46baa9ff0dfd4ca",
+    "paths": ["shaders/add.wgsl", "shaders/silu.wgsl"]
+  },
+  {
+    "repository": "niklaskorz/linon",
+    "commit": "22394bec0dfb2f27d91e5392475bd2c65193cde6",
+    "paths": ["src/overlay.wgsl"]
+  },
+  {
+    "repository": "nodemode-dev/formcut",
+    "commit": "772981c7244b6b57ddb62365513a519d28982dcc",
+    "paths": ["examples/pulse.wgsl"]
+  },
+  {
+    "repository": "osawa-naotaka/staticseek",
+    "commit": "cb12405df126751c7b4b5ea366f046c277b5fb1b",
+    "paths": ["ref/webgpu/1char.wgsl"]
+  },
+  {
+    "repository": "pablostanley/vackrooms",
+    "commit": "ccd3313417eb0a8d7500e96f99a03f2167ffeeba",
+    "paths": ["src/shaders/crt.wgsl"]
+  },
+  {
+    "repository": "pannapudi/vokselis",
+    "commit": "dff08090f23322631ea60fe13d5dd3789f926577",
+    "paths": ["shaders/xor.wgsl"]
+  },
+  {
+    "repository": "pemattern/tui-shader",
+    "commit": "16467c0697a0901e35c2f1bd91a0e5e8ba756688",
+    "paths": ["shaders/gradient.wgsl"]
+  },
+  {
+    "repository": "phronmophobic/clj-webgpu",
+    "commit": "377fe4dbec7aa903f5e82af09da287e504105968",
+    "paths": ["shaders/shader.wgsl"]
+  },
+  {
+    "repository": "reeselevine/webgpu-litmus",
+    "commit": "c7234af7cefd90f7206152b9255eee3e58ff989c",
+    "paths": [
+      "shaders/prefix-sum.wgsl",
+      "shaders/rr/rr.wgsl",
+      "shaders/rw/rw.wgsl",
+      "shaders/wr/wr.wgsl",
+      "shaders/ww/ww.wgsl"
+    ]
+  },
+  {
+    "repository": "sampritipanda/msm-webgpu",
+    "commit": "d8a1b87b7e241da7acffc6f4857f1cbb2fb64a68",
+    "paths": ["main.wgsl", "pippenger.wgsl", "storage.wgsl"]
+  },
+  {
+    "repository": "silverling/xuan",
+    "commit": "72bedd2a3ffa7d39a6c69c9f3135a2a4ab50a726",
+    "paths": [
+      "src/composite.wgsl",
+      "src/gpu/analysis.wgsl",
+      "src/gpu/buffers.wgsl",
+      "src/gpu/paint.wgsl",
+      "src/gpu/raster.wgsl",
+      "src/gpu/raw.wgsl",
+      "src/mipmap.wgsl"
+    ]
+  },
+  {
+    "repository": "sqrew/tunes",
+    "commit": "6e1ae8a190fb5e709901bba0a72dbc6725388df4",
+    "paths": ["src/gpu/convolution.wgsl", "src/gpu/fft.wgsl", "src/gpu/synthesis.wgsl"]
+  },
+  {
+    "repository": "stfurkan/bitgpu",
+    "commit": "3a7e386ff5bb64336fea67de18ad413f4d3c4c3e",
+    "paths": [
+      "shaders/copy_kv8.wgsl",
+      "shaders/deltanet_recur.wgsl",
+      "shaders/rmsnorm_wg.wgsl",
+      "shaders/rope.wgsl",
+      "shaders/swiglu.wgsl"
+    ]
+  },
+  {
+    "repository": "taisukef/Geo3x3",
+    "commit": "769486ccfee079250df91b99e79146d4f09875b2",
+    "paths": ["geo3x3_decode.wgsl"]
+  },
+  {
+    "repository": "takahirox/three-rs-wasm",
+    "commit": "e66d38c3fa8d4dfd39464ef38f2b98a950c52f1e",
+    "paths": [
+      "src/present.wgsl",
+      "src/shaders/effect.wgsl",
+      "src/shaders/mipmap.wgsl",
+      "src/shaders/pmrem.wgsl",
+      "src/shaders/shadow.wgsl",
+      "src/tsl/taau.wgsl",
+      "src/tsl/traa.wgsl"
+    ]
+  },
+  {
+    "repository": "texel-org/windfoil-paper",
+    "commit": "2d4a7c9a3c5f431403555a87041d079b31683513",
+    "paths": ["js/wgsl/binning.wgsl", "js/wgsl/scene.wgsl"]
+  },
+  {
+    "repository": "thtstickyboi/kestrel-midi",
+    "commit": "f7b8f080ee24a1a1febebe2b015a4ed62738ff40",
+    "paths": [
+      "shaders/bus.wgsl",
+      "shaders/fdl.wgsl",
+      "shaders/fft.wgsl",
+      "shaders/head.wgsl",
+      "shaders/sort.wgsl",
+      "shaders/spawn.wgsl"
+    ]
+  },
+  {
+    "repository": "tylerstraub/gemma4-webgpu",
+    "commit": "a14f164178798243e2a0659ad56f7f1d864346a6",
+    "paths": ["shaders/add.wgsl"]
+  },
+  {
+    "repository": "webgpu/webgpu-samples",
+    "commit": "e040ec1a20dbbe01afed30c812e825b2639cfe5b",
+    "paths": [
+      "sample/a-buffer/composite.wgsl",
+      "sample/a-buffer/opaque.wgsl",
+      "sample/a-buffer/translucent.wgsl",
+      "sample/animometer/animometer.wgsl",
+      "sample/bitonicSort/atomicToZero.wgsl",
+      "sample/bitonicSort/bitonicDisplay.frag.wgsl",
+      "sample/blending/texturedQuad.wgsl",
+      "sample/cameras/cube.wgsl",
+      "sample/computeBoids/sprite.wgsl",
+      "sample/computeBoids/updateSprites.wgsl",
+      "sample/cornell/common.wgsl",
+      "sample/cornell/radiosity.wgsl",
+      "sample/cornell/rasterizer.wgsl",
+      "sample/cornell/raytracer.wgsl",
+      "sample/cornell/tonemapper.wgsl",
+      "sample/cubemap/sampleCubemap.wgsl",
+      "sample/deferredRendering/fragmentDeferredRendering.wgsl",
+      "sample/deferredRendering/fragmentGBuffersDebugView.wgsl",
+      "sample/deferredRendering/fragmentWriteGBuffers.wgsl",
+      "sample/deferredRendering/lightUpdate.wgsl",
+      "sample/deferredRendering/vertexTextureQuad.wgsl",
+      "sample/deferredRendering/vertexWriteGBuffers.wgsl",
+      "sample/fractalCube/sampleSelf.frag.wgsl",
+      "sample/gameOfLife/compute.wgsl",
+      "sample/gameOfLife/frag.wgsl",
+      "sample/gameOfLife/vert.wgsl",
+      "sample/generateMipmap/generateMipmap.wgsl",
+      "sample/generateMipmap/texturedGeometry.wgsl",
+      "sample/imageBlur/blur.wgsl",
+      "sample/instancedCube/instanced.vert.wgsl",
+      "sample/multipleCanvases/solidColorLit.wgsl",
+      "sample/normalMap/normalMap.wgsl",
+      "sample/occlusionQuery/solidColorLit.wgsl",
+      "sample/packedIntegerDotProduct/packed.wgsl",
+      "sample/particles/particle.wgsl",
+      "sample/particles/probabilityMap.wgsl",
+      "sample/points/distance-sized-points.vert.wgsl",
+      "sample/points/fixed-size-points.vert.wgsl",
+      "sample/points/orange.frag.wgsl",
+      "sample/points/textured.frag.wgsl",
+      "sample/primitivePicking/computePickPrimitive.wgsl",
+      "sample/primitivePicking/fragmentForwardRendering.wgsl",
+      "sample/primitivePicking/fragmentPrimitivesDebugView.wgsl",
+      "sample/primitivePicking/vertexForwardRendering.wgsl",
+      "sample/primitivePicking/vertexTextureQuad.wgsl",
+      "sample/renderBundles/mesh.wgsl",
+      "sample/resizeObserverHDDPI/checker.wgsl",
+      "sample/reversedZ/fragment.wgsl",
+      "sample/reversedZ/fragmentPrecisionErrorPass.wgsl",
+      "sample/reversedZ/fragmentTextureQuad.wgsl",
+      "sample/reversedZ/vertex.wgsl",
+      "sample/reversedZ/vertexDepthPrePass.wgsl",
+      "sample/reversedZ/vertexPrecisionErrorPass.wgsl",
+      "sample/reversedZ/vertexTextureQuad.wgsl",
+      "sample/samplerParameters/showTexture.wgsl",
+      "sample/samplerParameters/texturedSquare.wgsl",
+      "sample/shadowMapping/fragment.wgsl",
+      "sample/shadowMapping/vertex.wgsl",
+      "sample/shadowMapping/vertexShadow.wgsl",
+      "sample/skinnedMesh/gltf.wgsl",
+      "sample/skinnedMesh/grid.wgsl",
+      "sample/stencilMask/simple-lighting.wgsl",
+      "sample/textRenderingMsdf/msdfText.wgsl",
+      "sample/texturedCube/sampleTextureMixColor.frag.wgsl",
+      "sample/videoUploading/sampleExternalTexture.frag.wgsl",
+      "sample/videoUploading/sampleExternalTextureAsPanorama.wgsl",
+      "sample/volumeRenderingTexture3D/volume.wgsl",
+      "sample/wireframe/solidColorLit.wgsl",
+      "sample/wireframe/wireframe.wgsl",
+      "sample/wireframe/wireframeBufferView.wgsl",
+      "shaders/basic.vert.wgsl",
+      "shaders/black.frag.wgsl",
+      "shaders/fullscreenTexturedQuad.wgsl",
+      "shaders/red.frag.wgsl",
+      "shaders/triangle.vert.wgsl",
+      "shaders/vertexPositionColor.frag.wgsl"
+    ]
+  },
+  {
+    "repository": "wieslawsoltes/FluxLab",
+    "commit": "fbbc3dc39c271e6b3bb0d12fbf4b5b1c7182b3d8",
+    "paths": ["src/solver.wgsl"]
+  },
+  {
+    "repository": "zakarumych/arcana",
+    "commit": "827a43ff79dba6ff1f6d07421bb696d04c4e77c5",
+    "paths": ["shaders/boids.wgsl"]
+  },
+  {
+    "repository": "zeronsh/zgx",
+    "commit": "0f74cb82e007bfeaf404d4602e00141faad98103",
+    "paths": ["crates/zgx-gpu/src/blur.wgsl"]
+  }
+]
