@@ -1,3 +1,4 @@
+import { dropParentheses, shortenComponents } from './expressions.ts';
 import { needsSpace, type Token } from './lexer.ts';
 import { isPredeclared, shortNames } from './names.ts';
 import { type Declaration, type ModuleItem, resolve, type Scope } from './resolver.ts';
@@ -66,7 +67,9 @@ export function minify(source: string, options: MinifyOptions = {}): string {
       out.push(token.kind === 'number' ? { ...token, text: shortNumber(token.text) } : token);
     }
   }
-  return print(out);
+  const short = dropParentheses(out);
+  shortenComponents(short, declared);
+  return print(short);
 }
 
 function print(tokens: readonly Token[]): string {

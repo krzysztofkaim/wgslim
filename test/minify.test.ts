@@ -22,7 +22,7 @@ describe('what stays', () => {
       out,
       'struct e{time:f32,resolution:vec2f}@group(0)@binding(0)var<uniform>frame:e;' +
         '@id(7)override quality:f32=1.;' +
-        '@fragment fn shade()->@location(0)vec4f{return vec4f(frame.time*quality,frame.resolution,1.);}',
+        '@fragment fn shade()->@location(0)vec4f{return vec4f(frame.time*quality,frame.resolution,1);}',
     );
   });
 
@@ -229,7 +229,7 @@ describe('tokens', () => {
   test('spaces stay where two tokens would become another', () => {
     assert.equal(
       body('var x = 1; let p = &x; let y = 2 / *p - -x; _ = y & (*p);'),
-      'var e=1;let r=&e;let t=2/ *r- -e;_=t&(*r);',
+      'var e=1;let r=&e;let t=2/ *r- -e;_=t&*r;',
     );
     assert.equal(body('let a = true & !false;'), 'let e=true&!false;');
   });
@@ -240,6 +240,60 @@ describe('tokens', () => {
       'var e:array<vec4f,2> =array<vec4f,2>();var r:array<array<vec2u>>;',
     );
     assert.equal(body('let a = 8 >> 1u; let b = a >= 2;'), 'let e=8>>1u;let r=e>=2;');
+  });
+
+  const kept = (code: string): string =>
+    minify(`fn f() { ${code} }`, { mangle: false }).slice(7, -1);
+
+  test('parentheses go where the expression stays the same tree', () => {
+    const cases = {
+      'if (a < b) { return (a); }': 'if a<b{return a;}',
+      'while (!(a)) {} switch (x) { default {} }': 'while!a{}switch x{default{}}',
+      'x = ((a * b)) + (c / d);': 'x=a*b+c/d;',
+      'x = (a + b) - c;': 'x=a+b-c;',
+      'x = (a < b) && (c > d);': 'x=a<b&&c>d;',
+      'x = f((a), v[(i + 1)]);': 'x=f(a,v[i+1]);',
+      'x = (v).x + (f(a)).y;': 'x=v.x+f(a).y;',
+      'x = a - (-b);': 'x=a- -b;',
+    };
+    for (const [from, to] of Object.entries(cases)) assert.equal(kept(from), to);
+  });
+
+  test('and stay where it would not, or where WGSL asks for them', () => {
+    for (const code of [
+      'x=(a+b)*c;',
+      'x=a-(b-c);',
+      'x=a/(b*c);',
+      'x=-(a*b);',
+      'x=(a&&b)||c;',
+      'x=(a&b)==c;',
+      'x=a<<(b+c);',
+      'x=(a==b)==c;',
+      'x=c==(true==b);',
+      'x=(-a).x;',
+      'x=(a*b)[0];',
+      '(*p).x=1;',
+      '(a)=1;',
+    ]) {
+      assert.equal(kept(code), code);
+    }
+  });
+
+  test('two comparisons never turn into a template', () => {
+    assert.equal(kept('g((a < b), (c > (d)));'), 'g((a<b),(c>(d)));');
+    assert.equal(kept('g((a) < b, (c) > (d));'), 'g((a)<b,c>(d));');
+  });
+
+  test('whole components of float vectors need no point', () => {
+    const cases = {
+      'x = vec4<f32>(1.0, -2.0, 0.5, 3f);': 'x=vec4f(1,-2,.5,3);',
+      'x = vec2f(-0.0, 0.0);': 'x=vec2f(-0.,0);',
+      'x = vec2f(1.0 / 2.0, f(1.0));': 'x=vec2f(1./2.,f(1.));',
+      'x = vec2(1.0, 2.0);': 'x=vec2(1.,2.);',
+      'x = vec2f(16777217.0);': 'x=vec2f(16777217.);',
+    };
+    for (const [from, to] of Object.entries(cases)) assert.equal(kept(from), to);
+    assert.match(minify('fn vec2f(x: f32) {} fn f() { vec2f(1.0); }'), /\{vec2f\(1\.\);/);
   });
 
   test('type aliases only where they mean the same', () => {
