@@ -66,10 +66,11 @@ export function isPredeclared(name: string): boolean {
   return PREDECLARED.has(name) || PREDECLARED_FAMILY.test(name);
 }
 
-const FIRST = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+/** The letters of minified WGSL, commonest first: names made of them cost a compressor less. */
+const FIRST = 'ertaiounclsvfpgdmbxwykhzSBFLPMTjVDAqCIRGHXUNOWEYQKZJ';
 const REST = `${FIRST}0123456789`;
 
-/** a, b, … Z, aa, ab, … without the words WGSL keeps to itself. */
+/** e, r, … J, ee, re, … without the words WGSL keeps to itself. */
 export function* shortNames(): Generator<string, never> {
   for (let length = 1; ; length++) {
     const count = FIRST.length * REST.length ** (length - 1);

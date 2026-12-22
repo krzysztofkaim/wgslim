@@ -20,7 +20,7 @@ describe('what stays', () => {
       }`);
     assert.equal(
       out,
-      'struct a{time:f32,resolution:vec2f}@group(0)@binding(0)var<uniform>frame:a;' +
+      'struct e{time:f32,resolution:vec2f}@group(0)@binding(0)var<uniform>frame:e;' +
         '@id(7)override quality:f32=1.;' +
         '@fragment fn shade()->@location(0)vec4f{return vec4f(frame.time*quality,frame.resolution,1.);}',
     );
@@ -72,7 +72,7 @@ describe('what goes', () => {
   test('trailing commas and stray semicolons', () => {
     assert.equal(
       minify('struct S { a: f32, b: f32, }; ; @fragment fn main(s: S,) { _ = max(1, 2,); }'),
-      'struct a{a:f32,b:f32}@fragment fn main(b:a){_=max(1,2);}',
+      'struct e{a:f32,b:f32}@fragment fn main(r:e){_=max(1,2);}',
     );
   });
 });
@@ -81,14 +81,14 @@ describe('scopes', () => {
   test('an initializer still sees the outer name', () => {
     assert.equal(
       body('let value = 1; { let value = value + 1; _ = value; }'),
-      'let a=1;{let b=a+1;_=b;}',
+      'let e=1;{let r=e+1;_=r;}',
     );
   });
 
   test('blocks side by side share names, nested ones never do', () => {
     assert.equal(
       body('{ let one = 1; _ = one; } { let two = 2; { let three = two; _ = three; } }'),
-      '{let a=1;_=a;}{let a=2;{let b=a;_=b;}}',
+      '{let e=1;_=e;}{let e=2;{let r=e;_=r;}}',
     );
   });
 
@@ -97,14 +97,14 @@ describe('scopes', () => {
       body(
         'var i = 9; for (var i = 0; i < 4; i++) { for (var j = i; j < 4; j++) { _ = j; } _ = i; } _ = i;',
       ),
-      'var c=9;for(var a=0;a<4;a++){for(var b=a;b<4;b++){_=b;}_=a;}_=c;',
+      'var t=9;for(var e=0;e<4;e++){for(var r=e;r<4;r++){_=r;}_=e;}_=t;',
     );
   });
 
   test('loop and continuing share the scope of the loop body', () => {
     assert.equal(
       body('var n = 0; loop { let next = n + 1; continuing { n = next; break if next > 3; } }'),
-      'var a=0;loop{let b=a+1;continuing{a=b;break if b>3;}}',
+      'var e=0;loop{let r=e+1;continuing{e=r;break if r>3;}}',
     );
   });
 
@@ -114,19 +114,19 @@ describe('scopes', () => {
        @fragment fn main() { let y = scale(1.0); { let scale = 2.0; let f32 = scale; let max = f32; _ = max; }
        var z: f32 = max(y, 1.0); _ = z; }`,
     );
-    assert.match(out, /\(max\(a,1\.\)|:f32=max\(/);
+    assert.match(out, /\(max\(e,1\.\)|:f32=max\(/);
     assert.doesNotMatch(out, /scale|let f32|let max/);
   });
 
   test('new names never hide what is used inside: builtins, kept names, members are no obstacle', () => {
     const out = minify(
-      `@group(0) @binding(0) var<uniform> a: vec4f; struct b { c: f32 }
-       @fragment fn d(color: vec4f) -> @location(0) vec4f { var other: b; other.c = a.x; return color * other.c; }`,
+      `@group(0) @binding(0) var<uniform> e: vec4f; struct b { t: f32 }
+       @fragment fn r(color: vec4f) -> @location(0) vec4f { var other: b; other.t = e.x; return color * other.t; }`,
     );
     assert.equal(
       out,
-      '@group(0)@binding(0)var<uniform>a:vec4f;struct e{c:f32}' +
-        '@fragment fn d(c:vec4f)->@location(0)vec4f{var b:e;b.c=a.x;return c*b.c;}',
+      '@group(0)@binding(0)var<uniform>e:vec4f;struct i{t:f32}' +
+        '@fragment fn r(a:vec4f)->@location(0)vec4f{var t:i;t.t=e.x;return a*t.t;}',
     );
   });
 
@@ -161,12 +161,12 @@ describe('scopes', () => {
       minify(
         'fn constructor() {} fn toString() { constructor(); } @fragment fn main() { toString(); }',
       ),
-      'fn a(){}fn b(){a();}@fragment fn main(){b();}',
+      'fn e(){}fn r(){e();}@fragment fn main(){r();}',
     );
   });
 
   test('identifiers may be written in any script', () => {
-    assert.equal(body('let żółć = 1; let Δέλτα = żółć; _ = Δέλτα;'), 'let a=1;let b=a;_=b;');
+    assert.equal(body('let żółć = 1; let Δέλτα = żółć; _ = Δέλτα;'), 'let e=1;let r=e;_=r;');
   });
 });
 
@@ -174,14 +174,14 @@ describe('parts of a larger shader', () => {
   test('without an entry point only locals are renamed', () => {
     assert.equal(
       minify('const SCALE = 2.0; fn helper(value: f32) -> f32 { return value * SCALE; }'),
-      'const SCALE=2.;fn helper(a:f32)->f32{return a*SCALE;}',
+      'const SCALE=2.;fn helper(e:f32)->f32{return e*SCALE;}',
     );
   });
 
   test('so too when a name comes from elsewhere, and that name is never taken', () => {
     assert.equal(
-      minify('fn helper() {} @fragment fn main() { let value = a(1); _ = value; }'),
-      'fn helper(){}@fragment fn main(){let b=a(1);_=b;}',
+      minify('fn helper() {} @fragment fn main() { let value = e(1); _ = value; }'),
+      'fn helper(){}@fragment fn main(){let r=e(1);_=r;}',
     );
   });
 });
@@ -214,21 +214,21 @@ describe('tokens', () => {
   test('spaces stay where two tokens would become another', () => {
     assert.equal(
       body('var x = 1; let p = &x; let y = 2 / *p - -x; _ = y & (*p);'),
-      'var a=1;let b=&a;let c=2/ *b- -a;_=c&(*b);',
+      'var e=1;let r=&e;let t=2/ *r- -e;_=t&(*r);',
     );
-    assert.equal(body('let a = true & !false;'), 'let a=true&!false;');
+    assert.equal(body('let a = true & !false;'), 'let e=true&!false;');
   });
 
   test('nested templates', () => {
     assert.equal(
       body('var a: array<vec4<f32>, 2> = array<vec4<f32>, 2>(); var b: array<array<vec2<u32>>>;'),
-      'var a:array<vec4f,2> =array<vec4f,2>();var b:array<array<vec2u>>;',
+      'var e:array<vec4f,2> =array<vec4f,2>();var r:array<array<vec2u>>;',
     );
-    assert.equal(body('let a = 8 >> 1u; let b = a >= 2;'), 'let a=8>>1u;let b=a>=2;');
+    assert.equal(body('let a = 8 >> 1u; let b = a >= 2;'), 'let e=8>>1u;let r=e>=2;');
   });
 
   test('type aliases only where they mean the same', () => {
-    assert.equal(body('var a: mat4x4<f32>; var b: mat2x2<f16>;'), 'var a:mat4x4f;var b:mat2x2h;');
+    assert.equal(body('var a: mat4x4<f32>; var b: mat2x2<f16>;'), 'var e:mat4x4f;var r:mat2x2h;');
     assert.match(
       minify('struct vec3f { x: f32 } @fragment fn main(a: vec3<f32>, b: vec3f) {}', {
         mangle: false,
@@ -253,7 +253,7 @@ describe('tokens', () => {
       '100': '100',
     };
     for (const [from, to] of Object.entries(numbers)) {
-      assert.equal(body(`let a = ${from};`), `let a=${to};`);
+      assert.equal(body(`let a = ${from};`), `let e=${to};`);
     }
   });
 });

@@ -19,7 +19,7 @@ const file = async (name: string, content = SOURCE): Promise<string> => {
 
 test('standard input to standard output', () => {
   const { status, stdout, stderr } = run([], SOURCE);
-  assert.deepEqual([status, stdout, stderr], [0, 'fn a(){}@fragment fn main(){a();}\n', '']);
+  assert.deepEqual([status, stdout, stderr], [0, 'fn e(){}@fragment fn main(){e();}\n', '']);
 });
 
 test('options reach the minifier', () => {
@@ -34,7 +34,7 @@ test('--output, --outdir and --stats', async () => {
   const { status, stdout, stderr } = run([input, '-o', target, '--stats']);
   assert.deepEqual([status, stdout], [0, '']);
   assert.match(stderr, /one\.wgsl {2}\d+ → \d+ B \(−\d+%\), gzip \d+ → \d+ B/);
-  assert.equal(await readFile(target, 'utf8'), 'fn a(){}@fragment fn main(){a();}');
+  assert.equal(await readFile(target, 'utf8'), 'fn e(){}@fragment fn main(){e();}');
 
   const out = join(directory, 'out');
   assert.equal(run([input, await file('two.wgsl'), '--outdir', out]).status, 0);
