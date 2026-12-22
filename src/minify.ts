@@ -1,7 +1,13 @@
 import { dropParentheses, shortenComponents } from './expressions.ts';
 import { needsSpace, type Token } from './lexer.ts';
 import { isPredeclared, shortNames } from './names.ts';
-import { type Declaration, type ModuleItem, resolve, type Scope } from './resolver.ts';
+import {
+  type Declaration,
+  type ModuleItem,
+  type ResolvedModule,
+  resolve,
+  type Scope,
+} from './resolver.ts';
 
 export interface MinifyOptions {
   /**
@@ -9,16 +15,22 @@ export interface MinifyOptions {
    * `'locals'` only what lives inside functions; `false` nothing.
    */
   readonly mangle?: boolean | 'locals';
+  /**
+   * Shorten the names of struct members too. Only for shaders whose buffers are laid out by hand: a
+   * library that reads member names from the shader will not find them. Default `false`.
+   */
+  readonly members?: boolean;
   /** Remove module-scope declarations that no entry point can reach. Default `true`. */
   readonly deadCode?: boolean;
-  /** Module-scope names to leave in place, neither renamed nor removed. */
+  /** Module-scope names to leave in place, neither renamed nor removed. Members of these names stay too. */
   readonly keep?: Iterable<string>;
 }
 
 /**
  * Minifies a WGSL module.
  *
- * Entry points, `override` constants, resource bindings and struct members keep their names. A module
+ * Entry points, `override` constants, resource bindings and, unless `members` is set, struct members
+ * keep their names. A module
  * without entry points, or one that uses names it does not declare, is taken as part of a larger
  * shader: only its function-local names are shortened and nothing is removed.
  *
@@ -26,10 +38,10 @@ export interface MinifyOptions {
  * preprocessed.
  */
 export function minify(source: string, options: MinifyOptions = {}): string {
-  const { mangle = true, deadCode = true } = options;
+  const { mangle = true, members = false, deadCode = true } = options;
   // A string is iterable too: as its letters, which nobody means.
   const keep = new Set(typeof options.keep === 'string' ? [options.keep] : options.keep);
-  const { tokens, items, foreign, free } = resolve(source);
+  const { tokens, items, foreign, free, members: memberTokens } = resolve(source);
   const complete = foreign.size === 0 && items.some((item) => item.entryPoint);
 
   const kept = complete && deadCode ? reachable(items, keep) : items;
@@ -42,6 +54,7 @@ export function minify(source: string, options: MinifyOptions = {}): string {
 
   const renamed = new Map<number, string>();
   for (const [declaration, name] of names) for (const i of declaration.tokens) renamed.set(i, name);
+  if (members && complete && mangle === true) renameMembers(tokens, memberTokens, keep, renamed);
   const declared = declaredNames(items);
 
   const out: Token[] = [];
@@ -169,6 +182,35 @@ function rename(
     unused.delete(name);
     for (const item of group.items) seen.get(item)?.add(name);
     for (const declaration of group.members) names.set(declaration, name);
+  }
+}
+
+/** Swizzles, and the members of what `modf`, `frexp` and `atomicCompareExchangeWeak` return. */
+const BUILTIN_MEMBER = /^(?:[xyzw]{1,4}|[rgba]{1,4}|fract|whole|exp|old_value|exchanged)$/;
+
+/**
+ * Gives members of one name one new name, whatever struct they are in: which struct an expression has
+ * is then no question. A name that WGSL gives members of its own stays.
+ */
+function renameMembers(
+  tokens: readonly Token[],
+  { declared, accessed }: ResolvedModule['members'],
+  keep: ReadonlySet<string>,
+  renamed: Map<number, string>,
+): void {
+  const members = new Map<string, number[]>();
+  const taken = new Set<string>();
+  for (const i of declared) {
+    const name = tokens[i]?.text ?? '';
+    if (BUILTIN_MEMBER.test(name) || keep.has(name)) taken.add(name);
+    else if (!members.get(name)?.push(i)) members.set(name, [i]);
+  }
+  for (const i of accessed) members.get(tokens[i]?.text ?? '')?.push(i);
+  const pool = shortNames();
+  for (const found of [...members.values()].sort((a, b) => b.length - a.length)) {
+    let name = pool.next().value;
+    while (taken.has(name)) name = pool.next().value;
+    for (const i of found) renamed.set(i, name);
   }
 }
 

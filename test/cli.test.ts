@@ -25,6 +25,8 @@ test('standard input to standard output', () => {
 test('options reach the minifier', () => {
   const { stdout } = run(['--mangle', 'none', '--no-dead-code'], SOURCE);
   assert.equal(stdout, 'fn dead(){}fn used(){}@fragment fn main(){used();}\n');
+  const members = '@fragment fn main() { _ = S(1).long; } struct S { long: i32 }';
+  assert.match(run(['--mangle-members'], members).stdout, /_=e\(1\)\.e;\}struct e\{e:i32\}/);
   assert.match(run(['--keep', 'dead,used'], SOURCE).stdout, /fn dead\(\)\{\}fn used/);
 });
 

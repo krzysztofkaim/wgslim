@@ -37,6 +37,24 @@ describe('what stays', () => {
     assert.equal(minify(source, { keep: ['unused', 'used'] }), source);
   });
 
+  test('struct members too, when asked: never a swizzle or a member of a builtin result', () => {
+    const source = `struct Frame { time: f32, x: f32, exp: f32, size: vec2f, }
+      struct Light { time: f32, color: vec4f }
+      @group(0) @binding(0) var<uniform> frame: Frame; var<private> light: Light;
+      @fragment fn main() { _ = frame.time + frame.x + light.time + light.color.rgb.x + frexp(frame.exp).fract + frame.size.x; }`;
+    assert.equal(
+      minify(source, { members: true }),
+      'struct r{e:f32,x:f32,exp:f32,r:vec2f}struct t{e:f32,t:vec4f}' +
+        '@group(0)@binding(0)var<uniform>frame:r;var<private>e:t;' +
+        '@fragment fn main(){_=frame.e+frame.x+e.e+e.t.rgb.x+frexp(frame.exp).fract+frame.r.x;}',
+    );
+    assert.match(minify(source, { members: true, keep: ['time'] }), /\{time:f32,x:.*frame\.time/);
+    assert.match(
+      minify(`fn part() {} ${source} fn p() { more(); }`, { members: true }),
+      /time:f32/,
+    );
+  });
+
   test('keep takes a single name as one name', () => {
     const source = 'fn helper(){}@fragment fn main(){}';
     assert.equal(minify(source, { keep: 'helper' }), source);

@@ -18,6 +18,7 @@ Options
   -o, --output <file>    where to write a single result
       --outdir <dir>     where to write one result per input
       --mangle <what>    all (default), locals or none
+      --mangle-members   shorten struct member names too
       --keep <names>     module-scope names to leave alone, separated by commas
       --no-dead-code     keep declarations no entry point can reach
       --stats            report sizes on standard error
@@ -36,6 +37,7 @@ function readOptions() {
       output: { type: 'string', short: 'o' },
       outdir: { type: 'string' },
       mangle: { type: 'string', default: 'all' },
+      'mangle-members': { type: 'boolean', default: false },
       keep: { type: 'string', multiple: true, default: [] },
       'no-dead-code': { type: 'boolean', default: false },
       stats: { type: 'boolean', default: false },
@@ -70,6 +72,7 @@ async function main(): Promise<void> {
 
   const options: MinifyOptions = {
     mangle: MANGLE[mangle as keyof typeof MANGLE],
+    members: args['mangle-members'],
     deadCode: !args['no-dead-code'],
     keep: args.keep.flatMap((names) => names.split(',')).map((name) => name.trim()),
   };

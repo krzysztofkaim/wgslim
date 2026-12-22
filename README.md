@@ -29,7 +29,7 @@ fn main(@location(0) color: vec3<f32>) -> @location(0) vec4<f32> {
 
 ```wgsl
 // after
-fn c(a:vec3f)->f32{return dot(a,vec3f(.2126,.7152,.0722));}@fragment fn main(@location(0)a:vec3f)->@location(0)vec4f{let b=c(a);return vec4f(vec3f(b),1.);}
+fn t(e:vec3f)->f32{return dot(e,vec3f(.2126,.7152,.0722));}@fragment fn main(@location(0)e:vec3f)->@location(0)vec4f{let r=t(e);return vec4f(vec3f(r),1);}
 ```
 
 - **Checked against real compilers.** On a corpus of public shaders, the program that comes out of the
@@ -91,8 +91,9 @@ minify(source: string, options?: MinifyOptions): string
 | Option     | Default |                                                                                                                                      |
 | ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `mangle`   | `true`  | `true` renames everything that cannot be seen from outside the shader, `'locals'` only what lives inside functions, `false` nothing. |
+| `members`  | `false` | Also shortens the names of struct members. See below.                                                                                |
 | `deadCode` | `true`  | Removes module-scope declarations no entry point can reach.                                                                          |
-| `keep`     | `[]`    | Module-scope names to leave alone: neither renamed nor removed.                                                                      |
+| `keep`     | `[]`    | Module-scope names to leave alone: neither renamed nor removed. Members of these names stay too.                                     |
 
 Source that is not WGSL throws a `WgslSyntaxError` with `line` and `column`.
 
@@ -101,12 +102,18 @@ Source that is not WGSL throws a `WgslSyntaxError` with `line` and `column`.
 - Removes comments, blankspace, trailing commas and stray semicolons.
 - Renames functions, types, constants, variables, parameters and locals by the language's scoping rules.
 - Removes functions, types, constants and variables that no entry point reaches.
-- Writes `vec3<f32>` as `vec3f`, `1.0` as `1.` and `0.5` as `.5`: the same types, the same values.
+- Writes `vec3<f32>` as `vec3f`, `1.0` as `1.`, `0.5` as `.5` and `vec2f(1., 0.)` as `vec2f(1, 0)`: the same
+  types, the same values.
+- Drops parentheses where the expression is read the same without them.
 
 ## What it leaves alone
 
 Names your JavaScript may refer to: **entry points**, **`override` constants**, **resource bindings** and
 **struct members**. Bindings and overrides stay even if unused.
+
+Struct members are the largest thing left: with `members: true` (`--mangle-members`) the corpus gets another
+5% smaller after gzip. Use it if you write your buffers by offset. Leave it off if a library reads the
+member names from the shader, as webgpu-utils and other reflection tools do.
 
 It does not fold constants, inline functions or reorder anything. The GPU compiler does that better.
 
@@ -130,7 +137,7 @@ shaders all of them handle, every file compressed on its own.
 |                          | Bytes   | gzip        | Brotli     | Output no longer compiles | Refused |
 | ------------------------ | ------- | ----------- | ---------- | ------------------------- | ------- |
 | Original                 | 492,100 | 171,494     | 152,083    |                           |         |
-| **wgslim 0.1.0**         | 229,824 | **102,556** | **90,949** | **0**                     | **0**   |
+| **wgslim** (unreleased)  | 228,514 | **101,476** | **90,396** | **0**                     | **0**   |
 | wgslender 1.6.0          | 233,967 | 107,851     | 95,046     | 2                         | 2       |
 | vite-plugin-glsl 1.6.4 ¹ | 318,171 | 122,171     | 109,854    | 0                         | 0       |
 
@@ -146,10 +153,11 @@ A minified shader that compiles can still be wrong. So the tests compare what co
 
 1. **[Dawn](https://dawn.googlesource.com/dawn)**, the WebGPU implementation in Chrome, must accept all of them.
 2. **[naga](https://github.com/gfx-rs/wgpu/tree/trunk/naga)**, the shader compiler in Firefox, must produce
-   the same SPIR-V with renaming on, bit for bit (173 shaders; naga does not accept the rest).
+   the same SPIR-V with renaming on, struct members included, bit for bit (173 shaders; naga does not accept the rest).
 3. **Dawn's native code** must be the same with everything on, dead code removal included, apart from the
    numbers it gives its own symbols (199 pipelines of 151 shaders), as Metal on macOS and as SPIR-V for Vulkan on Linux.
-4. A test scene must render the same pixels.
+4. Random shaders, full of parentheses and names that hide each other, must give the same SPIR-V too.
+5. A test scene must render the same pixels.
 
 A control test makes sure that these comparisons do fail when a shader really changes.
 

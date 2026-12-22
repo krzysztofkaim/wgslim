@@ -46,6 +46,8 @@ export interface ResolvedModule {
   readonly foreign: Set<string>;
   /** Every name that does not resolve to a declaration of the module, WGSL's own included. */
   readonly free: Set<string>;
+  /** Indices of the tokens that name a struct member, where it is declared and after a dot. */
+  readonly members: { readonly declared: number[]; readonly accessed: number[] };
 }
 
 /** Attributes whose arguments are names of their own, never references to declarations. */
@@ -73,6 +75,7 @@ export function resolve(source: string): ResolvedModule {
   const globals = new Map<string, Declaration>();
   const foreign = new Set<string>();
   const free = new Set<string>();
+  const members = { declared: [] as number[], accessed: [] as number[] };
 
   const nameAt = (i: number): string => {
     if (tokens[i]?.kind !== 'word' || KEYWORDS.has(text(i)) || text(i) === '_') {
@@ -160,7 +163,10 @@ export function resolve(source: string): ResolvedModule {
     if (kind === 'struct') {
       for (let at = name + 2; at < end - 1; at++) {
         if (text(at) === '@') at = text(at + 2) === '(' ? closerOf(at + 2) : at + 1;
-        else if (text(at + 1) === ':') names.add(at);
+        else if (text(at + 1) === ':') {
+          names.add(at);
+          members.declared.push(at);
+        }
       }
     }
     outlines.push({ item, names });
@@ -178,7 +184,10 @@ export function resolve(source: string): ResolvedModule {
   const refer = (i: number, item: ModuleItem, scope: Scope | null): void => {
     const name = text(i);
     if (tokens[i]?.kind !== 'word' || KEYWORDS.has(name) || name === '_') return;
-    if (text(i - 1) === '.') return; // a member or a swizzle
+    if (text(i - 1) === '.') {
+      members.accessed.push(i); // or a swizzle
+      return;
+    }
     const declaration = lookup(name, scope);
     if (!declaration) {
       free.add(name);
@@ -274,7 +283,7 @@ export function resolve(source: string): ResolvedModule {
       else if (!names.has(i)) refer(i, item, null);
     }
   }
-  return { tokens, items, foreign, free };
+  return { tokens, items, foreign, free, members };
 }
 
 /** What stands where something else should: nothing to quote at the end of the source. */

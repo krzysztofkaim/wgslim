@@ -35,9 +35,10 @@ test('the corpus is there', { skip }, (t) => {
 test('every valid shader still compiles in Dawn', { skip }, async () => {
   const broken: string[] = [];
   for (const { name, source } of valid) {
-    for (const mangle of [true, 'locals', false] as const) {
-      const error = await compileError(device, minify(source, { mangle }));
-      if (error) broken.push(`${name} (mangle: ${mangle}): ${error}`);
+    const options = [{ members: true }, {}, { mangle: 'locals' }, { mangle: false }] as const;
+    for (const option of options) {
+      const error = await compileError(device, minify(source, option));
+      if (error) broken.push(`${name} (${JSON.stringify(option)}): ${error}`);
     }
   }
   assert.deepEqual(broken, []);
@@ -50,7 +51,10 @@ test('renaming leaves naga’s SPIR-V identical, bit for bit', { skip }, (t) => 
     const before = spirv(source);
     if (!before) continue; // naga does not take everything Dawn takes
     compared++;
-    if (spirv(minify(source, { deadCode: false })) !== before) different.push(name);
+    for (const members of [false, true]) {
+      const after = spirv(minify(source, { deadCode: false, members }));
+      if (after !== before) different.push(`${name} (members: ${members})`);
+    }
   }
   t.diagnostic(`${compared} shaders compared`);
   assert.ok(compared >= 130, `only ${compared} compared`);
@@ -59,7 +63,11 @@ test('renaming leaves naga’s SPIR-V identical, bit for bit', { skip }, (t) => 
 
 test('everything together leaves Dawn’s native code identical', { skip }, (t) => {
   const { different, shaders, pipelines } = compareNativeCode(
-    valid.map(({ name, source }) => ({ name, before: source, after: minify(source) })),
+    valid.map(({ name, source }) => ({
+      name,
+      before: source,
+      after: minify(source, { members: true }),
+    })),
   );
   t.diagnostic(`${pipelines} pipelines of ${shaders} shaders compared`);
   assert.ok(shaders >= 80, `only ${shaders} shaders could be built`);
