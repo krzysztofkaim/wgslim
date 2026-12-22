@@ -26,7 +26,8 @@ export interface MinifyOptions {
  */
 export function minify(source: string, options: MinifyOptions = {}): string {
   const { mangle = true, deadCode = true } = options;
-  const keep = new Set(options.keep);
+  // A string is iterable too: as its letters, which nobody means.
+  const keep = new Set(typeof options.keep === 'string' ? [options.keep] : options.keep);
   const { tokens, items, foreign, free } = resolve(source);
   const complete = foreign.size === 0 && items.some((item) => item.entryPoint);
 

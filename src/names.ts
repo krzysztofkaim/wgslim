@@ -25,7 +25,6 @@ const RESERVED = new Set(
 
 const PREDECLARED = new Set(
   words(`array atomic bool f16 f32 i32 u32 ptr sampler sampler_comparison binding_array
-    function handle immediate private push_constant storage uniform workgroup read read_write write
     abs acos acosh all any arrayLength asin asinh atan atan2 atanh bitcast ceil clamp cos cosh
     countLeadingZeros countOneBits countTrailingZeros cross degrees determinant distance dot
     dot4I8Packed dot4U8Packed exp exp2 extractBits faceForward firstLeadingBit firstTrailingBit floor
@@ -38,12 +37,25 @@ const PREDECLARED_FAMILY = new RegExp(
   `^(?:${[
     'vec[234][fhiu]?',
     'mat[234]x[234][fh]?',
-    'texture(?:_\\w+|[A-Z]\\w*)', // texture_2d, textureSample
-    '(?:atomic|subgroup|quad)[A-Z]\\w*',
-    '(?:un)?pack\\d\\w*',
+    'texture_(?:1d|[23]d|2d_array|cube|cube_array|multisampled_2d|external)',
+    'texture_depth_(?:2d|2d_array|cube|cube_array|multisampled_2d)',
+    'texture_storage_(?:[123]d|2d_array)',
+    'texture(?:Dimensions|Load|Store|Barrier|Gather|GatherCompare|Num(?:Layers|Levels|Samples))',
+    'textureSample(?:Bias|Compare|CompareLevel|Grad|Level|BaseClampToEdge)?',
+    'atomic(?:Load|Store|Add|Sub|Max|Min|And|Or|Xor|Exchange|CompareExchangeWeak)',
+    'subgroup(?:(?:Exclusive|Inclusive)?(?:Add|Mul)|All|Any|And|Or|Xor|Max|Min|Elect|Ballot)',
+    'subgroup(?:Broadcast(?:First)?|Shuffle(?:Down|Up|Xor)?)',
+    'quad(?:Broadcast|Swap(?:Diagonal|X|Y))',
+    '(?:un)?pack(?:4x8[su]norm|2x16(?:[su]norm|float)|4x[IU]8)|pack4x[IU]8Clamp',
     '(?:dpdx|dpdy|fwidth)(?:Coarse|Fine)?',
-    '(?:bgra|rgba|rgb|rg|r)\\d+(?:[a-z]+\\d*)*', // texel formats
+    '(?:r|rg|rgba)(?:(?:8|16)[su]norm|(?:8|16|32)[su]int|(?:16|32)float)', // texel formats
+    'bgra8unorm|rgb10a2u(?:norm|int)|rg11b10ufloat',
   ].join('|')})$`,
+);
+
+/** Address spaces and access modes: they mean something in a template list, and nowhere else. */
+export const ENUMERANTS: ReadonlySet<string> = new Set(
+  words(`function immediate private push_constant storage uniform workgroup read read_write write`),
 );
 
 /**

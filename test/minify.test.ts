@@ -37,6 +37,11 @@ describe('what stays', () => {
     assert.equal(minify(source, { keep: ['unused', 'used'] }), source);
   });
 
+  test('keep takes a single name as one name', () => {
+    const source = 'fn helper(){}@fragment fn main(){}';
+    assert.equal(minify(source, { keep: 'helper' }), source);
+  });
+
   test('directives and assertions stay, with what they need', () => {
     const source =
       'enable f16;diagnostic(off,derivative_uniformity);const N=4;const_assert N>2;@fragment fn main(){}';
@@ -178,6 +183,30 @@ describe('parts of a larger shader', () => {
       minify('fn helper() {} @fragment fn main() { let value = a(1); _ = value; }'),
       'fn helper(){}@fragment fn main(){let b=a(1);_=b;}',
     );
+  });
+});
+
+describe('names that only look like WGSL’s own', () => {
+  for (const use of ['r2', 'rg8', 'textureNoise(1)', 'atomicThing()', 'quadArea(1)', 'read(1)']) {
+    test(`${use} comes from elsewhere, so nothing is removed`, () => {
+      assert.equal(
+        minify(`fn helper() {} @fragment fn main() { _ = ${use}; }`),
+        `fn helper(){}@fragment fn main(){_=${use};}`,
+      );
+    });
+  }
+
+  test('the real ones do not make a shader a part', () => {
+    const out = minify(
+      `fn dead() {}
+       @group(0) @binding(0) var t: texture_storage_2d<rgba16float, write>;
+       @group(0) @binding(1) var<storage, read_write> n: atomic<u32>;
+       @compute @workgroup_size(1) fn main() {
+         let p: ptr<storage, atomic<u32>, read_write> = &n;
+         textureStore(t, vec2u(), unpack4x8unorm(atomicLoad(p)));
+       }`,
+    );
+    assert.doesNotMatch(out, /dead/);
   });
 });
 

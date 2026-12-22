@@ -1,5 +1,5 @@
 import { type Token, tokenize, WgslSyntaxError } from './lexer.ts';
-import { isPredeclared, KEYWORDS } from './names.ts';
+import { ENUMERANTS, isPredeclared, KEYWORDS } from './names.ts';
 
 export type DeclarationKind =
   | 'function'
@@ -182,7 +182,9 @@ export function resolve(source: string): ResolvedModule {
     const declaration = lookup(name, scope);
     if (!declaration) {
       free.add(name);
-      if (!isPredeclared(name)) foreign.add(name);
+      const enumerant =
+        ENUMERANTS.has(name) && /^[<,]$/.test(text(i - 1)) && /^[>,]/.test(text(i + 1));
+      if (!enumerant && !isPredeclared(name)) foreign.add(name);
       return;
     }
     declaration.tokens.push(i);
