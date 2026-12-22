@@ -137,7 +137,7 @@ shaders all of them handle, every file compressed on its own.
 |                          | Bytes   | gzip        | Brotli     | Output no longer compiles | Refused |
 | ------------------------ | ------- | ----------- | ---------- | ------------------------- | ------- |
 | Original                 | 492,100 | 171,494     | 152,083    |                           |         |
-| **wgslim** (unreleased)  | 228,514 | **101,476** | **90,396** | **0**                     | **0**   |
+| **wgslim 0.2.0**         | 228,514 | **101,476** | **90,396** | **0**                     | **0**   |
 | wgslender 1.6.0          | 233,967 | 107,851     | 95,046     | 2                         | 2       |
 | vite-plugin-glsl 1.6.4 ¹ | 318,171 | 122,171     | 109,854    | 0                         | 0       |
 

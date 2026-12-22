@@ -1,6 +1,6 @@
 {
   "name": "wgslim",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A WGSL minifier that does not change your shader. Scope-aware renaming, dead code removal, zero dependencies.",
   "keywords": [
     "wgsl",
