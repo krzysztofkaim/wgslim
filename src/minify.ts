@@ -92,9 +92,17 @@ function reachable(items: readonly ModuleItem[], keep: ReadonlySet<string>): Mod
   return items.filter((item) => live.has(item));
 }
 
+/** Declarations that get one name, and the items in which that name is seen. */
+interface Group {
+  uses: number;
+  readonly members: Declaration[];
+  readonly items: Set<ModuleItem>;
+}
+
 /**
- * Chooses the new names. A name is never reused where the old one was visible, and never equals a name
- * that stays, whether the module declares it or WGSL does, so nothing can be shadowed by accident.
+ * Chooses the new names. A local may be called like a global its function does not mention, but a name
+ * is never reused where the old one was visible, and never equals a name that stays, whether the
+ * module declares it or WGSL does, so nothing can be shadowed by accident.
  */
 function rename(
   items: readonly ModuleItem[],
@@ -103,35 +111,61 @@ function rename(
   names: Map<Declaration, string>,
 ): void {
   const taken = new Set(free);
-  const globals: Declaration[] = [];
+  const globals = new Map<Declaration, Group>();
   for (const item of items) {
-    if (!item.declaration) continue;
-    if (isRenamed(item)) globals.push(item.declaration);
-    else taken.add(item.declaration.name);
+    const { declaration } = item;
+    if (!declaration) continue;
+    if (!isRenamed(item)) taken.add(declaration.name);
+    else {
+      const uses = declaration.tokens.length;
+      globals.set(declaration, { uses, members: [declaration], items: new Set() });
+    }
   }
   // Locals get slots: a nested scope counts on from its parent, scopes side by side share.
-  const slots: { uses: number; members: Declaration[] }[] = [];
-  const assign = (scope: Scope, first: number): void => {
+  const slots: Group[] = [];
+  const assign = (item: ModuleItem, scope: Scope, first: number): void => {
     let next = first;
     for (const declaration of scope.declarations) {
-      const slot = slots[next] ?? { uses: 0, members: [] };
+      const slot = slots[next] ?? { uses: 0, members: [], items: new Set() };
       slots[next++] = slot;
       slot.uses += declaration.tokens.length;
       slot.members.push(declaration);
+      slot.items.add(item);
     }
-    for (const child of scope.children) assign(child, next);
+    for (const child of scope.children) assign(item, child, next);
   };
-  for (const { scope } of items) if (scope) assign(scope, 0);
+  for (const item of items) {
+    if (item.scope) assign(item, item.scope, 0);
+    for (const used of item.uses) globals.get(used)?.items.add(item);
+  }
 
   const pool = shortNames();
+  const seen = new Map(items.map((item) => [item, new Set<string>()]));
+  // Names drawn from the pool that no local, or no global, has been given yet.
+  const unusedBy = { local: new Set<string>(), global: new Set<string>() };
+  const choose = (unused: Set<string>, within: ReadonlySet<ModuleItem>): string => {
+    const fits = (name: string): boolean => {
+      for (const item of within) if (seen.get(item)?.has(name)) return false;
+      return true;
+    };
+    for (const name of unused) if (fits(name)) return name;
+    for (;;) {
+      const name = pool.next().value;
+      if (taken.has(name)) continue;
+      unusedBy.local.add(name);
+      unusedBy.global.add(name);
+      if (fits(name)) return name;
+    }
+  };
   const groups = [
-    ...slots,
-    ...globals.map((declaration) => ({ uses: declaration.tokens.length, members: [declaration] })),
-  ].sort((a, b) => b.uses - a.uses);
-  for (const { members } of groups) {
-    let name = pool.next().value;
-    while (taken.has(name)) name = pool.next().value;
-    for (const declaration of members) names.set(declaration, name);
+    ...slots.map((group) => ({ group, unused: unusedBy.local })),
+    ...[...globals.values()].map((group) => ({ group, unused: unusedBy.global })),
+  ].sort((a, b) => b.group.uses - a.group.uses);
+  for (const { group, unused } of groups) {
+    const name = choose(unused, group.items);
+    unused.delete(name);
+    for (const item of group.items) seen.get(item)?.add(name);
+    for (const declaration of group.members) names.set(declaration, name);
   }
 }
 

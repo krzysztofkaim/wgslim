@@ -130,6 +130,21 @@ describe('scopes', () => {
     );
   });
 
+  test('a local is called like a global only where that global is not mentioned', () => {
+    assert.equal(
+      minify(
+        `const K = 2; fn twice(x: i32) -> i32 { return x * K; } fn same(x: i32) -> i32 { return x; }
+         @fragment fn main() { let y = K + K + K; _ = twice(y) + same(y); }`,
+      ),
+      'const r=2;fn t(e:i32)->i32{return e*r;}fn a(e:i32)->i32{return e;}' +
+        '@fragment fn main(){let e=r+r+r;_=t(e)+a(e);}',
+    );
+    assert.equal(
+      minify('fn f(x: i32) -> i32 { return x; } @fragment fn main() { _ = f(1); }'),
+      'fn e(e:i32)->i32{return e;}@fragment fn main(){_=e(1);}',
+    );
+  });
+
   test('names shared with attribute arguments', () => {
     const out = minify(
       '@fragment fn main(@builtin(position) position: vec4f, @location(0) @interpolate(perspective, sample) sample: f32) { _ = position.x * sample; }',
